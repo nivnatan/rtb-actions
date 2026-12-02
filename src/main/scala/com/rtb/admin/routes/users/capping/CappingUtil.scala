@@ -1,7 +1,6 @@
 package com.rtb.admin.routes.users.capping
 
 import com.common.config.AerospikeConfiguration
-import com.common.rtb.capping.RtbCappingClient.{Namespace, Set}
 import com.common.rtb.models.data.RtbAdminUserData
 import com.common.utils.capping.clients.AerospikeCappingClient
 import com.common.utils.time.TimeUtil.{DaySeconds, HourSeconds, MinutesSeconds, formatDateNoDelimiters, formatDatetimeWithHour, formatDatetimeWithMinute}
@@ -23,7 +22,7 @@ object CappingUtil {
 
 class CappingUtil(implicit ec: ExecutionContext, classLoader: ClassLoader) {
 
-  private lazy val client = AerospikeCappingClient(AerospikeConfiguration.Nodes, Namespace, Set)
+  private lazy val client = AerospikeCappingClient(AerospikeConfiguration.Nodes, "admin", "caps")
 
   def incrementAndGet(userData: RtbAdminUserData): Future[Map[UserCapType, Long]] = {
     val now = LocalDateTime.now(ZoneOffset.UTC)
