@@ -23,7 +23,7 @@ object CappingUtil {
 
 class CappingUtil(implicit ec: ExecutionContext, classLoader: ClassLoader) {
 
-  private val client = AerospikeCappingClient(AerospikeConfiguration.Nodes, Namespace, Set)
+  private lazy val client = AerospikeCappingClient(AerospikeConfiguration.Nodes, Namespace, Set)
 
   def incrementAndGet(userData: RtbAdminUserData): Future[Map[UserCapType, Long]] = {
     val now = LocalDateTime.now(ZoneOffset.UTC)
