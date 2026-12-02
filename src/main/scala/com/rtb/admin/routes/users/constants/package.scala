@@ -1,6 +1,6 @@
 package com.rtb.admin.routes.users
 
-import akka.http.scaladsl.model.StatusCodes
+import akka.http.scaladsl.model.{StatusCode, StatusCodes}
 import com.rtb.admin.routes.users.models.UserActionError
 
 /**
@@ -27,22 +27,25 @@ package object constants {
   }
 
   object UserActionRejections {
-    sealed abstract class UserActionRejection(_id: String, errorMsg: String, errorCode: Int) extends UserActionError(s"${_id}_REJECTION", errorMsg, StatusCodes.BadRequest, errorCode)
-    case object AuthenticationRejectionType extends UserActionRejection("AUTHENTICATION", "authentication failed", 3)
+    sealed abstract class UserActionRejection(_id: String, errorMsg: String, statusCode: StatusCode, errorCode: Int) extends UserActionError(s"${_id}_REJECTION", errorMsg, statusCode, errorCode)
+    case object RequestCapMinuteRejectionType extends UserActionRejection("REQUEST_CAP_MINUTE", "request cap minute", StatusCodes.TooManyRequests, 3)
+    case object RequestCapHourlyRejectionType extends UserActionRejection("REQUEST_CAP_HOURLY", "request cap hourly", StatusCodes.TooManyRequests, 4)
+    case object RequestCapDailyRejectionType extends UserActionRejection("REQUEST_CAP_DAILY", "request cap daily", StatusCodes.TooManyRequests, 5)
   }
 
   object UserActionErrors {
-    case class UnknownError(error: String) extends UserActionError("UNKNOWN", error, StatusCodes.InternalServerError, 4)
+    case class UnknownError(error: String) extends UserActionError("UNKNOWN", error, StatusCodes.InternalServerError, 6)
   }
 
   object UserActionBundlesErrors {
-    case object InvalidOperationError extends UserActionError("INVALID_OPERATION", "operation is invalid", StatusCodes.BadRequest, 5)
-    case object InitBundleRequestError extends UserActionError("INIT_BUNDLES_REQUEST", "init bundles request error", StatusCodes.BadRequest, 6)
-    case class BundleOperationFailedError(e: Throwable) extends UserActionError("OPERATION_FAILED", e.getMessage, StatusCodes.InternalServerError, 7)
+    case object InvalidOperationError extends UserActionError("INVALID_OPERATION", "operation is invalid", StatusCodes.BadRequest, 7)
+    case object InitBundleRequestError extends UserActionError("INIT_BUNDLES_REQUEST", "init bundles request error", StatusCodes.BadRequest, 8)
+    case class BundleOperationFailedError(e: Throwable) extends UserActionError("OPERATION_FAILED", e.getMessage, StatusCodes.InternalServerError, 9)
   }
 
   object UserActionBundlesRejections {
     sealed abstract class UserActionBundlesRejection(_id: String, errorMsg: String, errorCode: Int) extends UserActionError(s"${_id}_BUNDLES_REJECTION", errorMsg, StatusCodes.BadRequest, errorCode)
-    case object BundleListIsEmptyRequestRejectionType extends UserActionBundlesRejection("BUNDLES_LIST_EMPTY", "bundles list is empty", 8)
+    case object BundleListIsEmptyRequestRejectionType extends UserActionBundlesRejection("BUNDLES_LIST_EMPTY", "bundles list is empty", 10)
+    case object BundleListIsMaxSizeRequestRejectionType extends UserActionBundlesRejection("BUNDLES_LIST_MAX_SIZE", "bundles list max size", 11)
   }
 }

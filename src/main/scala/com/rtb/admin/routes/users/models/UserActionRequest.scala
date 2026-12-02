@@ -4,6 +4,7 @@ import com.common.rtb.models.data.{RtbAdminUserData, RtbDspData, RtbSspData}
 import com.common.utils.logging.DebugContext
 import com.common.utils.time.MyTime
 import com.rtb.admin.constants.Operations
+import com.rtb.admin.routes.users.capping.CappingUtil.UserCapTypes.UserCapType
 import com.rtb.admin.routes.users.constants.UserActions.UserAction
 
 /**
@@ -15,10 +16,10 @@ case class UserActionRequest(params: Map[String, String],
                              adminUserData: RtbAdminUserData,
                              action: UserAction,
                              operation: Option[Operations.Operation],
-                             password: String,
                              dspData: Option[RtbDspData],
                              sspData: Option[RtbSspData],
-                             debug: Option[DebugContext]
+                             debug: Option[DebugContext],
+                             caps: Map[UserCapType, Long]
                             ) {
   def isDev: Boolean =
     params.get("isdev").contains("1")
@@ -32,6 +33,7 @@ case class UserActionRequest(params: Map[String, String],
       s"dspData=${dspData.map(_.id)},\n" +
       s"sspData=${sspData.map(_.id)},\n" +
       s"isDev=$isDev,\n" +
-      s"time=$time\n}\n\n"
+      s"time=$time,\n" +
+      s"caps=$caps\n}\n\n"
   }
 }

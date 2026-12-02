@@ -17,8 +17,12 @@ object Counters {
   case object RtbActionsBucketDeleteRequestsFailureCount        extends Counter("RtbActionsBucketDeleteRequestsFailureCount")
   case object RtbActionsDruidPublisherSuccessCount              extends Counter("RtbActionsDruidPublisherSuccessCount")
   case object RtbActionsDruidPublisherFailureCount              extends Counter("RtbActionsDruidPublisherFailureCount")
-  case object RtbUserActionsRouteErrorsCount                    extends Counter("RtbUserActionsRouteErrorsCount")
-  case object RtbUserActionsRouteRequestsCount                  extends Counter("RtbUserActionsRouteRequestsCount")
+  case object RtbActionsUsersRouteErrorsCount                   extends Counter("RtbActionsUsersRouteErrorsCount")
+  case object RtbActionsUsersRouteRequestsCount                 extends Counter("RtbActionsUsersRouteRequestsCount")
+  case object RtbActionsUsersBundlesGetRequestsCount            extends Counter("RtbActionsUsersBundlesGetRequestsCount")
+  case object RtbActionsUsersBundlesAddRequestsCount            extends Counter("RtbActionsUsersBundlesAddRequestsCount")
+  case object RtbActionsUsersBundlesReplaceRequestsCount        extends Counter("RtbActionsUsersBundlesReplaceRequestsCount")
+  case object RtbActionsUsersBundlesDeleteRequestsCount         extends Counter("RtbActionsUsersBundlesDeleteRequestsCount")
 
   def toSet: Set[Counter] =
     Set(
@@ -32,7 +36,11 @@ object Counters {
       RtbActionsBucketDeleteRequestsFailureCount,
       RtbActionsDruidPublisherSuccessCount,
       RtbActionsDruidPublisherFailureCount,
-      RtbUserActionsRouteErrorsCount,
-      RtbUserActionsRouteRequestsCount
+      RtbActionsUsersRouteErrorsCount,
+      RtbActionsUsersRouteRequestsCount,
+      RtbActionsUsersBundlesGetRequestsCount,
+      RtbActionsUsersBundlesAddRequestsCount,
+      RtbActionsUsersBundlesReplaceRequestsCount,
+      RtbActionsUsersBundlesDeleteRequestsCount
     )
 }

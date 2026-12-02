@@ -3,7 +3,8 @@ package com.rtb.admin.routes.users.rejections
 import akka.http.scaladsl.server.{Directive0, Directives}
 import akka.http.scaladsl.server.Directives.reject
 import com.common.rtb.dao.RtbDao
-import com.rtb.admin.routes.users.constants.UserActionRejections.{AuthenticationRejectionType, UserActionRejection}
+import com.rtb.admin.routes.users.capping.CappingUtil.UserCapTypes
+import com.rtb.admin.routes.users.constants.UserActionRejections.{RequestCapDailyRejectionType, RequestCapHourlyRejectionType, RequestCapMinuteRejectionType, UserActionRejection}
 import com.rtb.admin.routes.users.models.UserActionRequest
 
 /**
@@ -16,10 +17,22 @@ class UserRejections(dao: RtbDao) {
     def pass(userActionRequest: UserActionRequest): Boolean
   }
 
-  private object AuthenticationRejection extends UserRouteRequestRejection {
-    def rejectionType: UserActionRejection = AuthenticationRejectionType
+  private object RequestCapMinuteRejection extends UserRouteRequestRejection {
+    def rejectionType: UserActionRejection = RequestCapMinuteRejectionType
     def pass(userRequest: UserActionRequest): Boolean =
-      userRequest.password.nonEmpty && userRequest.password == userRequest.adminUserData.password
+      userRequest.caps.get(UserCapTypes.Minute).exists(_ <= userRequest.adminUserData.requestsCapMinute)
+  }
+
+  private object RequestCapHourlyRejection extends UserRouteRequestRejection {
+    def rejectionType: UserActionRejection = RequestCapHourlyRejectionType
+    def pass(userRequest: UserActionRequest): Boolean =
+      userRequest.caps.get(UserCapTypes.Hourly).exists(_ <= userRequest.adminUserData.requestsCapHour)
+  }
+
+  private object RequestCapDailyRejection extends UserRouteRequestRejection {
+    def rejectionType: UserActionRejection = RequestCapDailyRejectionType
+    def pass(userRequest: UserActionRequest): Boolean =
+      userRequest.caps.get(UserCapTypes.Daily).exists(_ <= userRequest.adminUserData.requestsCapDay)
   }
 
   def pass(userRequest: UserActionRequest): Directive0 =
@@ -29,6 +42,8 @@ class UserRejections(dao: RtbDao) {
     }
 
   private final val rejections: Vector[UserRouteRequestRejection] = Vector(
-    AuthenticationRejection
+    RequestCapMinuteRejection,
+    RequestCapHourlyRejection,
+    RequestCapDailyRejection
   )
 }

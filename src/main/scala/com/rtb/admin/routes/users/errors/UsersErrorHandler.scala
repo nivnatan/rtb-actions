@@ -1,16 +1,14 @@
 package com.rtb.admin.routes.users.errors
 
 import akka.http.scaladsl.model.headers.RawHeader
-import akka.http.scaladsl.model.{HttpResponse, StatusCodes}
+import akka.http.scaladsl.model.HttpResponse
 import akka.http.scaladsl.server.Directives.{complete, extractRequest}
 import akka.http.scaladsl.server.Route
 import com.common.routes.MyRouteErrorHandler
 import com.common.utils.logging.LoggingSupport
 import com.rtb.admin.config.ConfigSupport
-import com.rtb.admin.routes.users.constants.UserActionRejections.UserActionRejection
-import com.rtb.admin.routes.users.constants.UserActionRouteErrors.UserActionRouteError
 import com.rtb.admin.routes.users.models.UserActionError
-import com.rtb.admin.utils.counters.Counters.RtbUserActionsRouteErrorsCount
+import com.rtb.admin.utils.counters.Counters.RtbActionsUsersRouteErrorsCount
 
 /**
  * Created by Niv on 10/11/2026
@@ -24,7 +22,7 @@ trait UsersErrorHandler extends MyRouteErrorHandler with LoggingSupport {
   }
 
   protected def onError(err: UserActionError): Route = {
-    countersHandler ! RtbUserActionsRouteErrorsCount
+    countersHandler ! RtbActionsUsersRouteErrorsCount
     extractRequest { _ =>
       error(err.errorMsg)
       complete(
