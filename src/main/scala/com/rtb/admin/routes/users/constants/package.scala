@@ -11,11 +11,13 @@ package object constants {
   object UserActions {
     sealed abstract class UserAction(val name: String)
     case object Bundles extends UserAction("bundles")
+    case object Entities extends UserAction("entities")
 
     def getAction(name: String): Option[UserAction] = {
       name.toLowerCase match {
         case Bundles.name       => Some(Bundles)
-        case _                        => None
+        case Entities.name      => Some(Entities)
+        case _                  => None
       }
     }
   }
@@ -31,6 +33,7 @@ package object constants {
     case object RequestCapMinuteRejectionType extends UserActionRejection("REQUEST_CAP_MINUTE", "request cap minute", StatusCodes.TooManyRequests, 3)
     case object RequestCapHourlyRejectionType extends UserActionRejection("REQUEST_CAP_HOURLY", "request cap hourly", StatusCodes.TooManyRequests, 4)
     case object RequestCapDailyRejectionType extends UserActionRejection("REQUEST_CAP_DAILY", "request cap daily", StatusCodes.TooManyRequests, 5)
+    case object EntityNotOwnedRejectionType extends UserActionRejection("ENTITY_NOT_OWNED", "entity not owned by user partner", StatusCodes.Forbidden, 13)
   }
 
   object UserActionErrors {
@@ -47,5 +50,9 @@ package object constants {
     sealed abstract class UserActionBundlesRejection(_id: String, errorMsg: String, errorCode: Int) extends UserActionError(s"${_id}_BUNDLES_REJECTION", errorMsg, StatusCodes.BadRequest, errorCode)
     case object BundleListIsEmptyRequestRejectionType extends UserActionBundlesRejection("BUNDLES_LIST_EMPTY", "bundles list is empty", 10)
     case object BundleListIsMaxSizeRequestRejectionType extends UserActionBundlesRejection("BUNDLES_LIST_MAX_SIZE", "bundles list max size", 11)
+  }
+
+  object UserActionEntitiesErrors {
+    case class EntitiesOperationFailedError(e: Throwable) extends UserActionError("ENTITIES_OPERATION_FAILED", e.getMessage, StatusCodes.InternalServerError, 12)
   }
 }

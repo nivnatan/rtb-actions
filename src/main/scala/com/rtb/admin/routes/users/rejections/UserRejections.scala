@@ -4,7 +4,7 @@ import akka.http.scaladsl.server.{Directive0, Directives}
 import akka.http.scaladsl.server.Directives.reject
 import com.common.rtb.dao.RtbDao
 import com.rtb.admin.routes.users.capping.CappingUtil.UserCapTypes
-import com.rtb.admin.routes.users.constants.UserActionRejections.{RequestCapDailyRejectionType, RequestCapHourlyRejectionType, RequestCapMinuteRejectionType, UserActionRejection}
+import com.rtb.admin.routes.users.constants.UserActionRejections.{EntityNotOwnedRejectionType, RequestCapDailyRejectionType, RequestCapHourlyRejectionType, RequestCapMinuteRejectionType, UserActionRejection}
 import com.rtb.admin.routes.users.models.UserActionRequest
 
 /**
@@ -35,6 +35,15 @@ class UserRejections(dao: RtbDao) {
       userRequest.caps.get(UserCapTypes.Daily).exists(_ <= userRequest.adminUserData.requestsCapDay)
   }
 
+  private object EntityNotOwnedRejection extends UserRouteRequestRejection {
+    def rejectionType: UserActionRejection = EntityNotOwnedRejectionType
+    def pass(userRequest: UserActionRequest): Boolean = {
+      val partnerId = userRequest.adminUserData.partnerId
+      userRequest.dspData.forall(d => partnerId.contains(d.partnerId)) &&
+        userRequest.sspData.forall(s => partnerId.contains(s.partnerId))
+    }
+  }
+
   def pass(userRequest: UserActionRequest): Directive0 =
     rejections.find(!_.pass(userRequest)) match {
       case Some(r) => reject(r.rejectionType)
@@ -44,6 +53,7 @@ class UserRejections(dao: RtbDao) {
   private final val rejections: Vector[UserRouteRequestRejection] = Vector(
     RequestCapMinuteRejection,
     RequestCapHourlyRejection,
-    RequestCapDailyRejection
+    RequestCapDailyRejection,
+    EntityNotOwnedRejection
   )
 }
